@@ -1,0 +1,81 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  AFTERTHEBOOK — Quiet Bookstore foundation
+  Paper, ink, thin lines. No gradients, no shadows (except book covers).
+*/
+
+:root {
+  --paper: #f5f1e8;
+  --paper-deep: #ece6da;
+  --ink: #24231f;
+  --muted: #77736a;
+  --line: #e2dccf;
+  --forest: #2d3a2e;
+}
+
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+}
+
+body {
+  background-color: var(--paper);
+  color: var(--ink);
+  font-family: var(--font-inter), -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 16px;
+  line-height: 1.6;
+}
+
+/* Serif reading areas */
+.font-serif {
+  text-wrap: pretty;
+}
+
+::selection {
+  background: #2d3a2e;
+  color: #f5f1e8;
+}
+
+/* Quiet focus states — visible but calm */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+textarea:focus-visible {
+  outline: 1.5px solid #2d3a2e;
+  outline-offset: 3px;
+}
+
+/* Thin editorial rule */
+.rule {
+  border-top: 1px solid var(--line);
+}
+
+/* Long-form comfort */
+.prose-quiet p {
+  line-height: 1.8;
+}
+
+/* Subtle fade for quotes — used sparingly */
+@keyframes atb-fade {
+  from {
+    opacity: 0;
+    transform: translateY(3px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.atb-fade {
+  animation: atb-fade 0.5s ease-out both;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .atb-fade {
+    animation: none;
+  }
+}
