@@ -7,6 +7,7 @@ import BookTile from "@/components/BookTile";
 import { Chip, EmptyNote, LoadingLines, PageHeader, buttonClass, inputClass } from "@/components/ui";
 import { useLibrary } from "@/lib/LibraryContext";
 import { BOOK_STATUSES, STATUS_LABEL, type Book, type BookStatus } from "@/lib/types";
+import { ShelfGrid } from "@/components/motion";
 
 type Sort = "recent" | "title" | "author" | "rating";
 
@@ -108,13 +109,11 @@ export default function LibraryPage() {
           {shown.length === 0 ? (
             <EmptyNote title="Nothing on this shelf matches." line="Try another word, or show all books." />
           ) : (
-            <ul className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-              {shown.map((b) => (
-                <li key={b.id}>
-                  <BookTile book={b} />
-                </li>
-              ))}
-            </ul>
+            <ShelfGrid
+              className="mt-10 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4"
+              items={shown}
+              render={(b) => <BookTile book={b} />}
+            />
           )}
         </>
       )}

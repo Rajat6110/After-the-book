@@ -8,6 +8,7 @@ import { QuoteItem } from "@/components/Notes";
 import { EmptyNote, LoadingLines, PageHeader } from "@/components/ui";
 import { useLibrary } from "@/lib/LibraryContext";
 import type { Book } from "@/lib/types";
+import { Reveal, ShelfGrid } from "@/components/motion";
 
 export default function FavoritesPage() {
   const { books, quotes, isLoaded } = useLibrary();
@@ -37,13 +38,11 @@ export default function FavoritesPage() {
               <Kicker>
                 <span id="fav-books">Books · {favBooks.length}</span>
               </Kicker>
-              <ul className="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4">
-                {favBooks.map((b) => (
-                  <li key={b.id}>
-                    <BookTile book={b} />
-                  </li>
-                ))}
-              </ul>
+              <ShelfGrid
+                className="mt-6 grid grid-cols-2 gap-x-6 gap-y-10 sm:grid-cols-3 lg:grid-cols-4"
+                items={favBooks}
+                render={(b) => <BookTile book={b} />}
+              />
             </section>
           )}
 
@@ -56,7 +55,9 @@ export default function FavoritesPage() {
               </Kicker>
               <div className="mt-8 space-y-10">
                 {favQuotes.map((q) => (
-                  <QuoteItem key={q.id} quote={q} book={bookById.get(q.bookId)} large />
+                  <Reveal key={q.id}>
+                    <QuoteItem quote={q} book={bookById.get(q.bookId)} large />
+                  </Reveal>
                 ))}
               </div>
             </section>

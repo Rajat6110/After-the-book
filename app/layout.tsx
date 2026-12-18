@@ -1,8 +1,6 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Fraunces, Inter } from "next/font/google";
-import Sidebar from "@/components/Sidebar";
-import { MobileMasthead, MobileTabbar } from "@/components/MobileNav";
-import { LibraryProvider } from "@/lib/LibraryContext";
+import Providers from "@/components/Providers";
 import "./globals.css";
 
 const fraunces = Fraunces({
@@ -18,33 +16,34 @@ const inter = Inter({
   display: "swap",
 });
 
+// The address the site is served from, so link previews can find the picture.
+const SITE_URL = process.env.VERCEL_PROJECT_PRODUCTION_URL
+  ? `https://${process.env.VERCEL_PROJECT_PRODUCTION_URL}`
+  : process.env.VERCEL_URL
+    ? `https://${process.env.VERCEL_URL}`
+    : "http://localhost:3000";
+
 export const metadata: Metadata = {
-  title: "AfterTheBook — What stays after the last page.",
+  metadataBase: new URL(SITE_URL),
+  title: "AfterTheBook · What stays after the last page.",
   description:
-    "A private room, filled with books — and the thoughts that remained after reading them.",
+    "A private reading journal: the books you read, the sentences you kept and what stayed with you after the last page.",
+  openGraph: {
+    title: "AfterTheBook",
+    description: "What stays after the last page.",
+    images: ["/intro/intro-landscape.jpg"],
+  },
 };
 
-export default function RootLayout({
-  children,
-}: {
-  children: React.ReactNode;
-}) {
+export const viewport: Viewport = {
+  themeColor: "#F5F1E8",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en" className={`${fraunces.variable} ${inter.variable}`}>
       <body className="bg-paper text-ink antialiased">
-        <LibraryProvider>
-        <div className="min-h-screen md:flex md:items-stretch">
-          <Sidebar />
-          <div className="min-w-0 flex-1">
-            <MobileMasthead />
-            {/* Spacious reading column; bottom padding clears the mobile tab bar */}
-            <main className="mx-auto w-full max-w-reading px-5 pb-28 pt-10 md:px-10 md:pb-20 md:pt-14">
-              {children}
-            </main>
-            <MobileTabbar />
-          </div>
-        </div>
-        </LibraryProvider>
+        <Providers>{children}</Providers>
       </body>
     </html>
   );

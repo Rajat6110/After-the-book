@@ -2,10 +2,11 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { Library, Quote, Lightbulb, Plus, BookOpen, Heart, Settings } from "lucide-react";
 
 const TABS = [
-  { href: "/", label: "Room", icon: BookOpen, exact: true },
+  { href: "/room", label: "Room", icon: BookOpen, exact: true },
   { href: "/library", label: "Library", icon: Library, exact: false },
   { href: "/quotes", label: "Kept", icon: Quote, exact: false },
   { href: "/learnings", label: "Learned", icon: Lightbulb, exact: false },
@@ -20,7 +21,7 @@ function isActive(pathname: string, href: string, exact: boolean) {
 
 export function MobileMasthead() {
   return (
-    <header className="md:hidden border-b border-line bg-paper">
+    <header className="md:hidden sticky top-0 z-30 border-b border-line bg-paper/85 backdrop-blur-md">
       <div className="px-5 pt-5 pb-4 flex items-center justify-between">
         <Link href="/" className="block">
           <p className="font-serif text-[19px] leading-none text-ink">
@@ -57,7 +58,7 @@ export function MobileTabbar() {
   return (
     <nav
       aria-label="Primary"
-      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-paper"
+      className="md:hidden fixed bottom-0 inset-x-0 z-40 border-t border-line bg-paper/85 backdrop-blur-md"
     >
       <ul className="grid grid-cols-5 px-2 pb-[calc(0.6rem+env(safe-area-inset-bottom))] pt-1.5">
         {TABS.map((item) => {
@@ -69,7 +70,7 @@ export function MobileTabbar() {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={[
-                  "flex flex-col items-center gap-1 rounded-btn px-2 py-1.5 font-sans text-[11px] transition-colors",
+                  "flex flex-col items-center gap-1 rounded-btn px-2 py-1.5 font-sans text-[11px] transition-[color,transform] active:scale-95",
                   active ? "text-ink" : "text-muted",
                 ].join(" ")}
               >
@@ -82,13 +83,15 @@ export function MobileTabbar() {
                 <span className={active ? "font-medium" : "font-normal"}>
                   {item.label}
                 </span>
-                <span
-                  aria-hidden="true"
-                  className={[
-                    "h-[2px] w-4 bg-forest transition-opacity",
-                    active ? "opacity-100" : "opacity-0",
-                  ].join(" ")}
-                />
+                <span aria-hidden="true" className="relative h-[2px] w-4">
+                  {active && (
+                    <motion.span
+                      layoutId="tabbar-active"
+                      className="absolute inset-0 bg-forest"
+                      transition={{ type: "spring", stiffness: 420, damping: 34 }}
+                    />
+                  )}
+                </span>
               </Link>
             </li>
           );

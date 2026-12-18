@@ -9,7 +9,7 @@ export default function NotFound() {
       <p className="mt-8 font-serif italic text-[16px] leading-relaxed text-muted">
         Perhaps it was moved, or never written.
       </p>
-      <Link href="/" className="mt-6 inline-block font-sans text-[13px] text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest">
+      <Link href="/room" className="mt-6 inline-block font-sans text-[13px] text-forest underline decoration-forest/30 underline-offset-4 hover:decoration-forest">
         Back to the Reading Room
       </Link>
     </div>

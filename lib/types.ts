@@ -20,6 +20,8 @@ export interface Book {
   author: string;
   /** Optional cover image URL. When absent, we render a quiet typographic spine. */
   coverUrl?: string;
+  /** Set once the app has looked for a cover online, so it doesn't look again. */
+  coverChecked?: boolean;
   status: BookStatus;
   rating?: 1 | 2 | 3 | 4 | 5;
   currentPage?: number;

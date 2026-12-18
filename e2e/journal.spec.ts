@@ -4,8 +4,15 @@ import { expect, test } from "@playwright/test";
 test.describe("reading journal", () => {
   test.skip(({ isMobile }) => isMobile, "Covered once, on desktop.");
 
+  test.beforeEach(async ({ page }) => {
+    // Covers come from the internet; here they come from a fixed answer.
+    await page.route("**/api/covers**", (route) =>
+      route.fulfill({ json: { covers: [], reached: true } })
+    );
+  });
+
   test("add a book, keep a sentence and a learning, reflect, edit, remove", async ({ page }) => {
-    await page.goto("/");
+    await page.goto("/room");
     await expect(page.getByRole("heading", { name: "Your Library" })).toBeVisible();
 
     // Add a book from the sidebar.
@@ -51,7 +58,7 @@ test.describe("reading journal", () => {
     await expect(page.getByText("Owning less leaves more time.")).toBeVisible();
 
     // It shows up on every shelf.
-    await page.goto("/");
+    await page.goto("/room");
     await expect(page.getByRole("link", { name: "Walden" }).first()).toBeVisible();
     await expect(page.getByText("“Simplify, simplify.”").first()).toBeVisible();
     await page.goto("/quotes");
@@ -90,8 +97,68 @@ test.describe("reading journal", () => {
     await page.goto("/settings");
     await page.getByLabel("Your name").fill("Amitesh");
     await page.getByRole("button", { name: "Save", exact: true }).click();
-    await page.goto("/");
+    await page.goto("/room");
     await expect(page.getByRole("heading", { name: "Amitesh’s Library" })).toBeVisible();
     await expect(page.getByText(/^Good (morning|afternoon|evening|night)\.$/)).toBeVisible();
   });
+
+  test("adding a book finds its cover and lets you choose another", async ({ page, baseURL }) => {
+    const first = `${baseURL}/intro/intro-portrait.jpg`;
+    const second = `${baseURL}/intro/intro-landscape.jpg`;
+    await page.route("**/api/covers**", (route) =>
+      route.fulfill({
+        json: {
+          covers: [
+            { url: first, source: "openlibrary", year: 1854 },
+            { url: second, source: "google" },
+          ],
+          reached: true,
+        },
+      })
+    );
+    await page.goto("/book/new");
+    await page.getByLabel("Title", { exact: true }).fill("Walden");
+    await page.getByLabel("Author", { exact: true }).fill("Henry David Thoreau");
+
+    // The best match is filled in by itself.
+    const choices = page.getByRole("radiogroup", { name: "Choose a cover" });
+    await expect(choices.getByRole("radio", { name: "Cover 1, from 1854" })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByRole("img", { name: "Cover of Walden" })).toHaveAttribute("src", first);
+
+    // Pick the other edition, then the drawn cover, then the other edition again.
+    await choices.getByRole("radio", { name: "Cover 2" }).click();
+    await expect(page.getByRole("img", { name: "Cover of Walden" })).toHaveAttribute("src", second);
+    await choices.getByRole("radio", { name: "Use the drawn cover" }).click();
+    await expect(page.getByRole("img", { name: "Cover of Walden" })).not.toHaveAttribute("src", /.+/);
+    await choices.getByRole("radio", { name: "Cover 2" }).click();
+
+    await page.getByRole("button", { name: "Place it on the shelf" }).click();
+    await expect(page.getByRole("heading", { level: 1, name: "Walden" })).toBeVisible();
+    await expect(page.getByRole("img", { name: "Cover of Walden" })).toHaveAttribute("src", second);
+  });
 });
+
+test.describe("front page film", () => {
+  test("plays, then offers the way in", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Skip intro" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Enter your library" })).toBeVisible({ timeout: 15_000 });
+    await page.getByRole("link", { name: "Enter your library" }).click();
+    await expect(page).toHaveURL(/\/room$/);
+    await expect(page.getByRole("heading", { name: "Your Library" })).toBeVisible();
+  });
+
+  test("skip goes straight in", async ({ page }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: "Skip intro" }).click();
+    await expect(page).toHaveURL(/\/room$/);
+  });
+
+  test("with reduced motion, the last frame and the way in show at once", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await expect(page.getByRole("link", { name: "Enter your library" })).toBeVisible();
+    await expect(page.locator("video")).toHaveCount(0);
+  });
+});
+

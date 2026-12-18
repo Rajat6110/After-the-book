@@ -6,6 +6,7 @@ import { Plus } from "lucide-react";
 import { LearningForm, LearningItem, NeedsABook } from "@/components/Notes";
 import { Button, EmptyNote, LoadingLines, PageHeader } from "@/components/ui";
 import { useLibrary } from "@/lib/LibraryContext";
+import { Reveal } from "@/components/motion";
 
 export default function LearningsPage() {
   const { books, learnings, isLoaded } = useLibrary();
@@ -61,7 +62,8 @@ export default function LearningsPage() {
                 </EmptyNote>
               )
             : groups.map(({ book, items }) => (
-                <section key={book!.id} className="mt-12">
+                <Reveal key={book!.id} className="mt-12">
+                <section>
                   <h2 className="font-serif text-[19px] leading-snug text-ink">
                     <Link href={`/book/${book!.id}`} className="transition-colors hover:text-forest">
                       {book!.title}
@@ -74,6 +76,7 @@ export default function LearningsPage() {
                     ))}
                   </div>
                 </section>
+                </Reveal>
               ))}
         </>
       )}

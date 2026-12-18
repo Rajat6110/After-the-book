@@ -6,6 +6,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { Heart, Star } from "lucide-react";
 import Kicker from "@/components/Kicker";
+import { motion } from "motion/react";
 
 /* ——— page header ——— */
 
@@ -54,7 +55,7 @@ const TONE: Record<ButtonTone, string> = {
 
 export function buttonClass(tone: ButtonTone = "outline", size: "sm" | "md" = "md"): string {
   return [
-    "inline-flex items-center justify-center gap-2 rounded-btn font-sans font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50",
+    "inline-flex items-center justify-center gap-2 rounded-btn font-sans font-medium transition-[color,background-color,border-color,transform,box-shadow] duration-200 active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-50 disabled:active:scale-100",
     size === "sm" ? "px-2.5 py-1 text-[12px]" : "px-3.5 py-2 text-[13px]",
     TONE[tone],
   ].join(" ");
@@ -218,20 +219,35 @@ export function FavoriteToggle({
   label: string;
   size?: number;
 }) {
+  // Only beat after a press, not every time a kept book comes into view.
+  const [pressed, setPressed] = useState(false);
   return (
-    <button
+    <motion.button
       type="button"
       aria-pressed={on}
       aria-label={label}
       title={on ? "Kept close" : "Keep close"}
-      onClick={onToggle}
+      onClick={() => {
+        setPressed(true);
+        onToggle();
+      }}
+      whileTap={{ scale: 0.82 }}
       className={[
         "rounded-btn p-1 transition-colors",
         on ? "text-burgundy" : "text-muted hover:text-burgundy",
       ].join(" ")}
     >
-      <Heart size={size} strokeWidth={1.5} aria-hidden="true" className={on ? "fill-burgundy" : undefined} />
-    </button>
+      {/* The heart gives a small beat when kept */}
+      <motion.span
+        key={on ? "on" : "off"}
+        className="block"
+        initial={on && pressed ? { scale: 0.6 } : false}
+        animate={{ scale: [0.6, 1.25, 1] }}
+        transition={{ duration: 0.45, times: [0, 0.55, 1], ease: "easeOut" }}
+      >
+        <Heart size={size} strokeWidth={1.5} aria-hidden="true" className={on ? "fill-burgundy" : undefined} />
+      </motion.span>
+    </motion.button>
   );
 }
 

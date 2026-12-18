@@ -11,8 +11,9 @@ export default function BookTile({ book }: { book: Book }) {
   const percent = book.status === "reading" ? progressOf(book) : undefined;
   return (
     <Link href={`/book/${book.id}`} className="group block" aria-label={`Open ${book.title}`}>
-      <div className="transition-transform duration-200 group-hover:-translate-y-0.5">
-        <BookCover book={book} className="group-hover:shadow-book-hover" />
+      {/* On hover the book lifts and turns a little toward you, like taking it off the shelf */}
+      <div className="origin-left transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] [transform:perspective(900px)] group-hover:[transform:perspective(900px)_translateY(-6px)_rotateY(-9deg)] group-focus-visible:[transform:perspective(900px)_translateY(-6px)_rotateY(-9deg)]">
+        <BookCover book={book} className="transition-shadow duration-500 group-hover:shadow-book-hover" />
       </div>
       <p className="mt-3 line-clamp-2 font-serif text-[15px] leading-snug text-ink transition-colors group-hover:text-forest">
         {book.title}

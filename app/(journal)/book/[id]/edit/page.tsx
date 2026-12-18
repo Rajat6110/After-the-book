@@ -24,7 +24,7 @@ export default function EditBookPage() {
   }
 
   return (
-    <div className="atb-fade">
+    <div >
       <PageHeader kicker="Edit details" title={book.title} />
       <BookForm
         book={book}

@@ -10,7 +10,7 @@ export default function NewBookPage() {
   const { addBook } = useLibrary();
 
   return (
-    <div className="atb-fade">
+    <div >
       <PageHeader
         kicker="A new book"
         title="Add to the shelf"

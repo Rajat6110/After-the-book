@@ -9,6 +9,7 @@ import { useState, type FormEvent } from "react";
 import { ArrowLeft, Pencil, Plus } from "lucide-react";
 import BookCover from "@/components/BookCover";
 import Kicker from "@/components/Kicker";
+import { BookEntrance } from "@/components/motion";
 import { LearningForm, LearningItem, QuoteForm, QuoteItem } from "@/components/Notes";
 import {
   Button,
@@ -49,7 +50,7 @@ export default function BookPage() {
   const finished = formatDay(book.dateFinished);
 
   return (
-    <article className="atb-fade">
+    <article>
       <Link
         href="/library"
         className="inline-flex items-center gap-1.5 font-sans text-[12.5px] text-muted transition-colors hover:text-ink"
@@ -60,9 +61,9 @@ export default function BookPage() {
 
       {/* ——— The book itself ——— */}
       <header className="mt-6 grid grid-cols-[112px_1fr] gap-5 sm:grid-cols-[168px_1fr] sm:gap-9">
-        <div>
+        <BookEntrance delay={0.15}>
           <BookCover book={book} priority />
-        </div>
+        </BookEntrance>
         <div className="min-w-0">
           <div className="flex items-start justify-between gap-2">
             <h1 className="font-serif text-[24px] leading-[1.2] text-ink sm:text-[30px]">{book.title}</h1>

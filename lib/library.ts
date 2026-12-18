@@ -82,6 +82,7 @@ function normalizeBook(book: Book, now: Date): Book {
     title: cleanText(book.title) ?? "Untitled",
     author: cleanText(book.author) ?? "Unknown author",
     coverUrl: cleanUrl(book.coverUrl),
+    coverChecked: book.coverChecked ? true : undefined,
     status,
     rating: cleanRating(book.rating),
     currentPage,

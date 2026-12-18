@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import {
   BookOpen,
   Library,
@@ -13,7 +14,7 @@ import {
 } from "lucide-react";
 
 const NAV = [
-  { href: "/", label: "Reading Room", icon: BookOpen, exact: true },
+  { href: "/room", label: "Reading Room", icon: BookOpen, exact: true },
   { href: "/library", label: "Library", icon: Library, exact: false },
   { href: "/quotes", label: "Sentences Kept", icon: Quote, exact: false },
   { href: "/learnings", label: "Things Learned", icon: Lightbulb, exact: false },
@@ -30,7 +31,7 @@ export default function Sidebar() {
   const pathname = usePathname();
 
   return (
-    <aside className="hidden md:flex w-[232px] shrink-0 flex-col border-r border-line bg-paper-deep/40 min-h-screen sticky top-0 h-screen">
+    <aside className="hidden md:flex w-[232px] shrink-0 flex-col border-r border-line bg-paper-deep/50 backdrop-blur-sm min-h-screen sticky top-0 h-screen">
       {/* Masthead — set like a publication title */}
       <div className="px-6 pt-8 pb-7">
         <Link href="/" className="block">
@@ -63,21 +64,25 @@ export default function Sidebar() {
                       : "text-muted hover:text-ink hover:bg-ink/[0.04]",
                   ].join(" ")}
                 >
-                  {/* Active tick — 2px forest mark, the only accent in nav */}
-                  <span
-                    aria-hidden="true"
-                    className={[
-                      "absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 bg-forest transition-opacity duration-150",
-                      active ? "opacity-100" : "opacity-0",
-                    ].join(" ")}
-                  />
+                  {/* Active mark: a soft page behind the item and a 2px forest tick,
+                      gliding from one item to the next */}
+                  {active && (
+                    <motion.span
+                      layoutId="sidebar-active"
+                      aria-hidden="true"
+                      className="absolute inset-0 rounded-btn bg-ink/[0.045]"
+                      transition={{ type: "spring", stiffness: 420, damping: 36 }}
+                    >
+                      <span className="absolute left-0 top-1/2 h-4 w-[2px] -translate-y-1/2 bg-forest" />
+                    </motion.span>
+                  )}
                   <Icon
                     size={15}
                     strokeWidth={1.5}
                     aria-hidden="true"
-                    className={active ? "text-forest" : "text-muted group-hover:text-ink"}
+                    className={`relative transition-transform duration-300 group-hover:-rotate-6 ${active ? "text-forest" : "text-muted group-hover:text-ink"}`}
                   />
-                  <span className={active ? "font-medium" : "font-normal"}>
+                  <span className={`relative ${active ? "font-medium" : "font-normal"}`}>
                     {item.label}
                   </span>
                 </Link>
@@ -93,9 +98,9 @@ export default function Sidebar() {
       <div className="px-6 py-5">
         <Link
           href="/book/new"
-          className="flex w-full items-center justify-center gap-2 rounded-btn border border-ink/20 bg-transparent px-3 py-2 font-sans text-[13px] font-medium text-ink transition-colors duration-150 hover:border-forest hover:text-forest"
+          className="group flex w-full items-center justify-center gap-2 rounded-btn border border-forest bg-forest px-3 py-2 font-sans text-[13px] font-medium text-paper shadow-[0_6px_18px_-10px_rgba(45,58,46,0.8)] transition-[background-color,transform,box-shadow] duration-200 hover:-translate-y-px hover:bg-forest-deep hover:shadow-[0_10px_24px_-10px_rgba(45,58,46,0.9)] active:translate-y-0 active:scale-[0.98]"
         >
-          <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
+          <Plus size={14} strokeWidth={1.75} aria-hidden="true" className="transition-transform duration-300 group-hover:rotate-90" />
           Add a Book
         </Link>
         <p className="mt-3 font-sans text-[11.5px] leading-relaxed text-muted">

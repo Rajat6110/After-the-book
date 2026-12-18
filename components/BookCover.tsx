@@ -1,6 +1,10 @@
-// A book as an object, not a card.
-// Realistic 2:3 proportion, quiet shadow, typographic spine when no image.
+"use client";
 
+// A book as an object, not a card.
+// Real cover art when there is one, a typographic cover when there isn't,
+// and the same finish on both: a cloth spine edge, a soft sheen, a quiet shadow.
+
+import { useState } from "react";
 import type { Book } from "@/lib/types";
 
 const SPINE_TONES = ["#2D3A2E", "#4A3F35", "#5C2E2E", "#33424A"] as const;
@@ -20,6 +24,34 @@ function initials(title: string): string {
     .toUpperCase();
 }
 
+/** The light and binding that sit on top of every cover. */
+function CoverFinish() {
+  return (
+    <>
+      {/* Hinge: the crease where the cover meets the spine */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-y-0 left-0 w-[9%]"
+        style={{
+          background:
+            "linear-gradient(90deg, rgba(0,0,0,0.32) 0%, rgba(0,0,0,0.12) 38%, rgba(255,255,255,0.16) 55%, rgba(0,0,0,0.08) 75%, rgba(0,0,0,0) 100%)",
+        }}
+      />
+      {/* Soft lamp-light sheen across the board */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          background:
+            "linear-gradient(115deg, rgba(255,255,255,0.14) 0%, rgba(255,255,255,0.04) 32%, rgba(255,255,255,0) 50%, rgba(0,0,0,0.08) 100%)",
+        }}
+      />
+      {/* Hairline edge so light covers don't melt into the paper */}
+      <span aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit] ring-1 ring-inset ring-black/10" />
+    </>
+  );
+}
+
 export default function BookCover({
   book,
   className = "",
@@ -32,17 +64,28 @@ export default function BookCover({
   /** "sm" tightens the type for covers narrower than about 120px. */
   size?: "sm" | "md";
 }) {
-  if (book.coverUrl) {
+  const [failed, setFailed] = useState<string | null>(null);
+  const showImage = book.coverUrl && failed !== book.coverUrl;
+
+  const frame = `relative aspect-[2/3] w-full overflow-hidden rounded-book rounded-r-[4px] shadow-book ${className}`;
+
+  if (showImage) {
     return (
-      // Covers come from any site the reader pastes, so a plain <img> is used
-      // rather than next/image (which needs every host listed in advance).
-      // eslint-disable-next-line @next/next/no-img-element
-      <img
-        src={book.coverUrl}
-        alt={`Cover of ${book.title}`}
-        loading={priority ? "eager" : "lazy"}
-        className={`aspect-[2/3] w-full rounded-book bg-paper-deep object-cover shadow-book ${className}`}
-      />
+      <div className={`${frame} bg-paper-deep`}>
+        {/* Covers come from any site the reader picks, so a plain <img> is used
+            rather than next/image (which needs every host listed in advance). */}
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={book.coverUrl}
+          alt={`Cover of ${book.title}`}
+          loading={priority ? "eager" : "lazy"}
+          decoding="async"
+          referrerPolicy="no-referrer"
+          onError={() => setFailed(book.coverUrl ?? null)}
+          className="absolute inset-0 h-full w-full object-cover"
+        />
+        <CoverFinish />
+      </div>
     );
   }
 
@@ -53,18 +96,14 @@ export default function BookCover({
     <div
       role="img"
       aria-label={`Cover of ${book.title}`}
-      className={`relative flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-book ${small ? "p-2.5" : "p-4"} shadow-book ${className}`}
+      className={`${frame} flex flex-col justify-between ${small ? "p-2.5" : "p-4"}`}
       style={{ backgroundColor: tone }}
     >
-      {/* Spine hint — a single darker edge, like cloth binding */}
-      <span
-        aria-hidden="true"
-        className="absolute inset-y-0 left-0 w-[6px] bg-black/20"
-      />
-      <p className={`pl-2 font-serif ${small ? "text-[10px]" : "text-[11px]"} uppercase tracking-[0.18em] text-white/60`}>
+      <p className={`relative pl-2 font-serif ${small ? "text-[10px]" : "text-[11px]"} uppercase tracking-[0.18em] text-white/60`}>
         {initials(book.title)}
       </p>
-      <div className="pl-2">
+      <div className="relative pl-2">
+        <span aria-hidden="true" className="mb-2 block h-px w-6 bg-[#C9A96B]/60" />
         <p className={`hyphens-auto break-words font-serif ${small ? "text-[12px]" : "text-[15px]"} leading-snug text-[#F5F1E8]`}>
           {book.title}
         </p>
@@ -72,6 +111,7 @@ export default function BookCover({
           {book.author}
         </p>
       </div>
+      <CoverFinish />
     </div>
   );
 }

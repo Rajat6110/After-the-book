@@ -25,3 +25,6 @@ next-env.d.ts
 /test-results/
 /playwright-report/
 /screenshots/
+
+# python
+__pycache__/

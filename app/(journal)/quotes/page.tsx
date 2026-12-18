@@ -6,6 +6,7 @@ import { NeedsABook, QuoteForm, QuoteItem } from "@/components/Notes";
 import { Button, EmptyNote, LoadingLines, PageHeader, inputClass } from "@/components/ui";
 import { useLibrary } from "@/lib/LibraryContext";
 import type { Book } from "@/lib/types";
+import { Reveal } from "@/components/motion";
 
 export default function QuotesPage() {
   const { books, quotes, isLoaded } = useLibrary();
@@ -28,7 +29,7 @@ export default function QuotesPage() {
   }, [quotes, bookFilter, query]);
 
   return (
-    <div className="atb-fade">
+    <div >
       <PageHeader
         kicker="Sentences I Kept"
         title="An Anthology"
@@ -106,7 +107,9 @@ export default function QuotesPage() {
               ) : (
                 <div className="mt-12 space-y-12">
                   {shown.map((q) => (
-                    <QuoteItem key={q.id} quote={q} book={bookById.get(q.bookId)} large />
+                    <Reveal key={q.id}>
+                      <QuoteItem quote={q} book={bookById.get(q.bookId)} large />
+                    </Reveal>
                   ))}
                 </div>
               )}
