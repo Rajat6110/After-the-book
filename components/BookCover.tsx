@@ -61,10 +61,10 @@ export default function BookCover({
         {initials(book.title)}
       </p>
       <div className="pl-2">
-        <p className="font-serif text-[15px] leading-snug text-[#F5F1E8]">
+        <p className="hyphens-auto break-words font-serif text-[15px] leading-snug text-[#F5F1E8]">
           {book.title}
         </p>
-        <p className="mt-1 font-sans text-[11px] leading-snug text-white/65">
+        <p className="mt-1 break-words font-sans text-[11px] leading-snug text-white/65">
           {book.author}
         </p>
       </div>

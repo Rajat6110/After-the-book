@@ -89,7 +89,7 @@ export default function LibraryPage() {
                 onChange={(e) => setQuery(e.target.value)}
               />
             </label>
-            <label className="flex items-center gap-2 font-sans text-[12px] text-muted">
+            <label className="flex shrink-0 items-center gap-2 whitespace-nowrap font-sans text-[12px] text-muted">
               Sort by
               <select
                 className={`${inputClass} w-auto py-1.5`}

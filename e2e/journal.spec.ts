@@ -59,7 +59,7 @@ test.describe("reading journal", () => {
     await page.goto("/learnings");
     await expect(page.getByText("Owning less leaves more time.")).toBeVisible();
     await page.goto("/favorites");
-    await expect(page.getByText("Walden")).toBeVisible();
+    await expect(page.getByRole("link", { name: "Open Walden" })).toBeVisible();
     await page.goto("/library");
     await page.getByRole("link", { name: "Open Walden" }).click();
 
