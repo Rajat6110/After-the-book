@@ -11,8 +11,8 @@ test.describe("reading journal", () => {
     // Add a book from the sidebar.
     await page.getByRole("link", { name: "Add a Book", exact: true }).click();
     await expect(page).toHaveURL(/\/book\/new$/);
-    await page.getByLabel("Title").fill("Walden");
-    await page.getByLabel("Author").fill("Henry David Thoreau");
+    await page.getByLabel("Title", { exact: true }).fill("Walden");
+    await page.getByLabel("Author", { exact: true }).fill("Henry David Thoreau");
     await page.getByRole("button", { name: "Reading", exact: true }).click();
     await page.getByLabel("Page you're on").fill("40");
     await page.getByLabel("Total pages").fill("352");
@@ -65,7 +65,7 @@ test.describe("reading journal", () => {
 
     // Edit details.
     await page.getByRole("link", { name: "Edit details" }).click();
-    await page.getByLabel("Title").fill("Walden; or, Life in the Woods");
+    await page.getByLabel("Title", { exact: true }).fill("Walden; or, Life in the Woods");
     await page.getByRole("button", { name: "Save changes" }).click();
     await expect(page.getByRole("heading", { level: 1, name: "Walden; or, Life in the Woods" })).toBeVisible();
 
