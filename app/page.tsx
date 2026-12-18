@@ -5,19 +5,14 @@
 // from the shelf, a sentence to return to. Nothing else.
 
 import Link from "next/link";
-import { useMemo } from "react";
+import { useMemo, useSyncExternalStore } from "react";
+import { Plus } from "lucide-react";
 import BookCover from "@/components/BookCover";
 import Kicker from "@/components/Kicker";
+import { LoadingLines, buttonClass } from "@/components/ui";
+import { greetingFor, progressOf, trimmed } from "@/lib/library";
 import { useLibrary } from "@/lib/LibraryContext";
 import type { Book } from "@/lib/types";
-
-function greetingFor(date: Date): string {
-  const h = date.getHours();
-  if (h < 5) return "Good night.";
-  if (h < 12) return "Good morning.";
-  if (h < 18) return "Good afternoon.";
-  return "Good evening.";
-}
 
 /** Deterministic pick so the shelf doesn't reshuffle on every render. */
 function stablePick<T>(items: T[], seed: string): T | undefined {
@@ -27,12 +22,7 @@ function stablePick<T>(items: T[], seed: string): T | undefined {
   return items[hash % items.length];
 }
 
-function progressOf(book: Book): number | undefined {
-  if (book.currentPage != null && book.totalPages) {
-    return Math.min(100, Math.round((book.currentPage / book.totalPages) * 100));
-  }
-  return undefined;
-}
+const noSubscription = () => () => {};
 
 function todaySeed(): string {
   const d = new Date();
@@ -40,9 +30,15 @@ function todaySeed(): string {
 }
 
 export default function ReadingRoom() {
-  const { books, quotes, learnings, isLoaded } = useLibrary();
+  const { books, quotes, learnings, profile, isLoaded } = useLibrary();
 
-  const greeting = useMemo(() => greetingFor(new Date()), []);
+  // Worked out in the browser, so it matches the reader's own clock. The
+  // server pre-renders a blank line (it may be in another time zone).
+  const greeting = useSyncExternalStore(
+    noSubscription,
+    () => greetingFor(new Date()),
+    () => "\u00a0"
+  );
 
   const bookById = useMemo(() => {
     const map = new Map<string, Book>();
@@ -82,7 +78,7 @@ export default function ReadingRoom() {
       <header>
         <p className="font-sans text-[13px] text-muted">{greeting}</p>
         <h1 className="mt-2 font-serif text-[32px] leading-[1.15] text-ink">
-          Amitesh&rsquo;s Library
+          {profile.name ? `${profile.name}\u2019s Library` : "Your Library"}
         </h1>
         <p className="mt-3 font-serif italic text-[16px] leading-relaxed text-muted">
           &ldquo;What has stayed with you lately?&rdquo;
@@ -162,6 +158,12 @@ export default function ReadingRoom() {
               Nothing open on the desk right now. When you begin your next
               book, it will rest here — with your note beside it.
             </p>
+            {books.length === 0 && (
+              <Link href="/book/new" className={`${buttonClass("outline")} mt-5`}>
+                <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
+                Add your first book
+              </Link>
+            )}
           </div>
         )}
       </section>
@@ -341,20 +343,4 @@ function shelfExcerpt(book: Book): string | undefined {
     book.understanding?.trim();
   if (!source) return undefined;
   return trimmed(source, 160);
-}
-
-function trimmed(text: string, max: number): string {
-  const clean = text.replace(/\s+/g, " ").trim();
-  if (clean.length <= max) return clean;
-  return clean.slice(0, max).replace(/\s+\S*$/, "").trim() + "…";
-}
-
-function LoadingLines() {
-  return (
-    <div className="mt-6 space-y-3" aria-label="Loading">
-      <div className="h-4 w-2/3 animate-pulse rounded-[2px] bg-paper-deep" />
-      <div className="h-4 w-1/2 animate-pulse rounded-[2px] bg-paper-deep" />
-      <div className="h-4 w-3/5 animate-pulse rounded-[2px] bg-paper-deep" />
-    </div>
-  );
 }

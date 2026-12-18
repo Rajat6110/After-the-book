@@ -3,6 +3,17 @@
 
 export type BookStatus = "want" | "reading" | "finished" | "abandoned";
 
+/** Order used for filters and pickers. */
+export const BOOK_STATUSES: BookStatus[] = ["reading", "want", "finished", "abandoned"];
+
+/** Human words for each status — the app never shows the raw keys. */
+export const STATUS_LABEL: Record<BookStatus, string> = {
+  want: "Want to read",
+  reading: "Reading",
+  finished: "Finished",
+  abandoned: "Set aside",
+};
+
 export interface Book {
   id: string;
   title: string;
@@ -32,6 +43,7 @@ export interface Quote {
   page?: number;
   /** "What it meant to me" */
   meaning?: string;
+  isFavorite?: boolean;
   createdAt: string;
 }
 
@@ -42,14 +54,21 @@ export interface Learning {
   createdAt: string;
 }
 
+/** The reader. Only a name for now — used in the greeting on Home. */
+export interface Profile {
+  name?: string;
+}
+
 export interface LibraryState {
   books: Book[];
   quotes: Quote[];
   learnings: Learning[];
+  profile: Profile;
 }
 
 export const EMPTY_LIBRARY: LibraryState = {
   books: [],
   quotes: [],
   learnings: [],
+  profile: {},
 };

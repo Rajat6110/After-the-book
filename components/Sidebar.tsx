@@ -9,6 +9,7 @@ import {
   Lightbulb,
   Heart,
   Plus,
+  Settings,
 } from "lucide-react";
 
 const NAV = [
@@ -90,13 +91,13 @@ export default function Sidebar() {
 
       {/* Single intentional action */}
       <div className="px-6 py-5">
-        <button
-          type="button"
+        <Link
+          href="/book/new"
           className="flex w-full items-center justify-center gap-2 rounded-btn border border-ink/20 bg-transparent px-3 py-2 font-sans text-[13px] font-medium text-ink transition-colors duration-150 hover:border-forest hover:text-forest"
         >
           <Plus size={14} strokeWidth={1.5} aria-hidden="true" />
           Add a Book
-        </button>
+        </Link>
         <p className="mt-3 font-sans text-[11.5px] leading-relaxed text-muted">
           A shelf grows one book at a time.
         </p>
@@ -105,11 +106,24 @@ export default function Sidebar() {
       {/* Bottom colophon — keeps the sidebar feeling like a book's endpaper */}
       <div className="mt-auto px-6 pb-6">
         <div className="rule mb-4" aria-hidden="true" />
-        <p className="font-sans text-[11px] leading-relaxed text-muted">
-          A private room,
-          <br />
-          filled with books.
-        </p>
+        <div className="flex items-end justify-between gap-3">
+          <p className="font-sans text-[11px] leading-relaxed text-muted">
+            A private room,
+            <br />
+            filled with books.
+          </p>
+          <Link
+            href="/settings"
+            aria-label="Settings"
+            aria-current={pathname === "/settings" ? "page" : undefined}
+            className={[
+              "rounded-btn p-1.5 transition-colors hover:bg-ink/[0.04] hover:text-ink",
+              pathname === "/settings" ? "text-forest" : "text-muted",
+            ].join(" ")}
+          >
+            <Settings size={15} strokeWidth={1.5} aria-hidden="true" />
+          </Link>
+        </div>
       </div>
     </aside>
   );

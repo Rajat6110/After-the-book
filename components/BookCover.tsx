@@ -30,8 +30,10 @@ export default function BookCover({
   priority?: boolean;
 }) {
   if (book.coverUrl) {
-    // eslint-disable-next-line @next/next/no-img-element
     return (
+      // Covers come from any site the reader pastes, so a plain <img> is used
+      // rather than next/image (which needs every host listed in advance).
+      // eslint-disable-next-line @next/next/no-img-element
       <img
         src={book.coverUrl}
         alt={`Cover of ${book.title}`}

@@ -2,6 +2,7 @@
 // One key, one JSON blob, guarded parsing. Nothing else.
 
 import { EMPTY_LIBRARY, type LibraryState } from "./types";
+import { sanitizeLibrary } from "./library";
 
 export const STORAGE_KEY = "afterthebook:v1";
 
@@ -15,26 +16,42 @@ export function loadLibrary(): LibraryState {
   try {
     const raw = window.localStorage.getItem(STORAGE_KEY);
     if (!raw) return EMPTY_LIBRARY;
-    const parsed = JSON.parse(raw) as Partial<LibraryState>;
-    return {
-      books: Array.isArray(parsed.books) ? parsed.books : [],
-      quotes: Array.isArray(parsed.quotes) ? parsed.quotes : [],
-      learnings: Array.isArray(parsed.learnings) ? parsed.learnings : [],
-    };
+    return sanitizeLibrary(JSON.parse(raw));
   } catch {
     // Corrupt JSON should never break the reading room.
     return EMPTY_LIBRARY;
   }
 }
 
-/** Persist the whole library. Called on change (debounced by the provider). */
-export function saveLibrary(state: LibraryState): void {
-  if (!isBrowser()) return;
+/** Persist the whole library. Returns false when the browser refused. */
+export function saveLibrary(state: LibraryState): boolean {
+  if (!isBrowser()) return false;
   try {
     window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    return true;
   } catch {
     // Storage full / private mode — stay quiet, keep reading.
+    return false;
   }
+}
+
+/** A backup file's contents: the library plus when it was made. */
+export function toBackup(state: LibraryState, now: Date = new Date()): string {
+  return JSON.stringify({ app: "afterthebook", version: 1, exportedAt: now.toISOString(), ...state }, null, 2);
+}
+
+/** Read a backup file. Throws a friendly error when it isn't one. */
+export function fromBackup(text: string): LibraryState {
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(text);
+  } catch {
+    throw new Error("That file isn't a readable backup.");
+  }
+  if (typeof parsed !== "object" || parsed === null || !Array.isArray((parsed as { books?: unknown }).books)) {
+    throw new Error("That file doesn't look like an AfterTheBook backup.");
+  }
+  return sanitizeLibrary(parsed);
 }
 
 /** Small id helper so beginners don't need a uuid package. */
