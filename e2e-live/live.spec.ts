@@ -14,12 +14,12 @@ test("live: film, room, cover search", async ({ page, request }) => {
   await page.goto(SITE + "/");
   await expect(page.getByRole("link", { name: "Enter your library" })).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(1500);
-  await page.screenshot({ path: "../live-shots/live-intro.png" });
+  await page.screenshot({ path: "live-shots/live-intro.png" });
 
   await page.goto(SITE + "/book/new");
   await page.getByLabel("Title", { exact: true }).fill("The Old Man and the Sea");
   await page.getByLabel("Author", { exact: true }).fill("Ernest Hemingway");
   await expect(page.getByRole("radiogroup", { name: "Choose a cover" })).toBeVisible({ timeout: 20_000 });
   await page.waitForTimeout(2500);
-  await page.screenshot({ path: "../live-shots/live-add-book.png" });
+  await page.screenshot({ path: "live-shots/live-add-book.png" });
 });
