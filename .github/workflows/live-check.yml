@@ -1,0 +1,19 @@
+name: Live check (temporary)
+on:
+  push:
+    branches: [live-check]
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: mkdir -p live-shots && npx playwright test --config=e2e-live/playwright.live.config.ts
+      - if: always()
+        run: for f in live-shots/*.png; do echo "SHOT-BEGIN $f"; base64 -w0 "$f"; echo; echo "SHOT-END"; done
