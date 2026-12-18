@@ -188,58 +188,6 @@ export default function BookForm({
           />
         </Field>
 
-        <Field label="Where it sits">
-          <div className="flex flex-wrap gap-2">
-            {BOOK_STATUSES.map((s) => (
-              <Chip key={s} active={draft.status === s} onClick={() => set("status", s)}>
-                {STATUS_LABEL[s]}
-              </Chip>
-            ))}
-          </div>
-        </Field>
-
-        <Field label="Pages" hint="Optional — for a quiet progress line." error={errors.pages}>
-          <div className="flex items-center gap-2 font-sans text-[13px] text-muted">
-            <span>Page</span>
-            <input
-              aria-label="Page you're on"
-              inputMode="numeric"
-              className={`${inputClass} w-20 text-center`}
-              value={draft.currentPage}
-              onChange={(e) => set("currentPage", e.target.value)}
-              placeholder="—"
-            />
-            <span>of</span>
-            <input
-              aria-label="Total pages"
-              inputMode="numeric"
-              className={`${inputClass} w-20 text-center`}
-              value={draft.totalPages}
-              onChange={(e) => set("totalPages", e.target.value)}
-              placeholder="—"
-            />
-          </div>
-        </Field>
-
-        <Field label="Rating" hint="Optional. Press a star again to clear it.">
-          <StarRating value={draft.rating} onChange={(r) => set("rating", r)} size={18} />
-        </Field>
-
-        <Field
-          label="A note to yourself"
-          hint="Why you picked it up, or where you were. Shown beside the cover on the Reading Room."
-          htmlFor="note"
-        >
-          <textarea
-            id="note"
-            rows={3}
-            className={textareaClass}
-            value={draft.personalNote}
-            onChange={(e) => set("personalNote", e.target.value)}
-            placeholder="Picked this up on a slow Sunday…"
-          />
-        </Field>
-
         <Field
           label="Cover"
           hint={
@@ -293,6 +241,59 @@ export default function BookForm({
             </div>
           </details>
         </Field>
+
+        <Field label="Where it sits">
+          <div className="flex flex-wrap gap-2">
+            {BOOK_STATUSES.map((s) => (
+              <Chip key={s} active={draft.status === s} onClick={() => set("status", s)}>
+                {STATUS_LABEL[s]}
+              </Chip>
+            ))}
+          </div>
+        </Field>
+
+        <Field label="Pages" hint="Optional — for a quiet progress line." error={errors.pages}>
+          <div className="flex items-center gap-2 font-sans text-[13px] text-muted">
+            <span>Page</span>
+            <input
+              aria-label="Page you're on"
+              inputMode="numeric"
+              className={`${inputClass} w-20 text-center`}
+              value={draft.currentPage}
+              onChange={(e) => set("currentPage", e.target.value)}
+              placeholder="—"
+            />
+            <span>of</span>
+            <input
+              aria-label="Total pages"
+              inputMode="numeric"
+              className={`${inputClass} w-20 text-center`}
+              value={draft.totalPages}
+              onChange={(e) => set("totalPages", e.target.value)}
+              placeholder="—"
+            />
+          </div>
+        </Field>
+
+        <Field label="Rating" hint="Optional. Press a star again to clear it.">
+          <StarRating value={draft.rating} onChange={(r) => set("rating", r)} size={18} />
+        </Field>
+
+        <Field
+          label="A note to yourself"
+          hint="Why you picked it up, or where you were. Shown beside the cover on the Reading Room."
+          htmlFor="note"
+        >
+          <textarea
+            id="note"
+            rows={3}
+            className={textareaClass}
+            value={draft.personalNote}
+            onChange={(e) => set("personalNote", e.target.value)}
+            placeholder="Picked this up on a slow Sunday…"
+          />
+        </Field>
+
 
         <div className="flex items-center gap-3 pt-2">
           <Button type="submit" tone="solid">
