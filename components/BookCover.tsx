@@ -24,10 +24,13 @@ export default function BookCover({
   book,
   className = "",
   priority = false,
+  size = "md",
 }: {
   book: Pick<Book, "title" | "author"> & Partial<Pick<Book, "coverUrl">>;
   className?: string;
   priority?: boolean;
+  /** "sm" tightens the type for covers narrower than about 120px. */
+  size?: "sm" | "md";
 }) {
   if (book.coverUrl) {
     return (
@@ -44,12 +47,13 @@ export default function BookCover({
   }
 
   const tone = toneFor(book.title);
+  const small = size === "sm";
 
   return (
     <div
       role="img"
       aria-label={`Cover of ${book.title}`}
-      className={`relative flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-book p-4 shadow-book ${className}`}
+      className={`relative flex aspect-[2/3] w-full flex-col justify-between overflow-hidden rounded-book ${small ? "p-2.5" : "p-4"} shadow-book ${className}`}
       style={{ backgroundColor: tone }}
     >
       {/* Spine hint — a single darker edge, like cloth binding */}
@@ -57,14 +61,14 @@ export default function BookCover({
         aria-hidden="true"
         className="absolute inset-y-0 left-0 w-[6px] bg-black/20"
       />
-      <p className="pl-2 font-serif text-[11px] uppercase tracking-[0.18em] text-white/60">
+      <p className={`pl-2 font-serif ${small ? "text-[10px]" : "text-[11px]"} uppercase tracking-[0.18em] text-white/60`}>
         {initials(book.title)}
       </p>
       <div className="pl-2">
-        <p className="hyphens-auto break-words font-serif text-[15px] leading-snug text-[#F5F1E8]">
+        <p className={`hyphens-auto break-words font-serif ${small ? "text-[12px]" : "text-[15px]"} leading-snug text-[#F5F1E8]`}>
           {book.title}
         </p>
-        <p className="mt-1 break-words font-sans text-[11px] leading-snug text-white/65">
+        <p className={`mt-1 break-words font-sans ${small ? "text-[10px]" : "text-[11px]"} leading-snug text-white/65`}>
           {book.author}
         </p>
       </div>

@@ -252,7 +252,7 @@ export default function ReadingRoom() {
               className="block w-[104px] shrink-0 transition-transform duration-200 hover:-translate-y-0.5 sm:w-[128px]"
               aria-label={`Open ${shelfBook.title}`}
             >
-              <BookCover book={shelfBook} />
+              <BookCover book={shelfBook} size="sm" />
             </Link>
             <div className="min-w-0">
               <h3 className="font-serif text-[19px] leading-snug text-ink">
